@@ -1,40 +1,47 @@
 from conocimiento import transporte
 from buscador_rutas import buscar_ruta
+import pandas as pd
 
 def iniciar(modelo):
-    print("=== SISTEMA DE TRANSPORTE ===")
-    print("Estaciones disponibles:", ", ".join(transporte.keys()))
+    print("=== SISTEMA DE TRANSPORTE (NO SUPERVISADO) ===")
+    print("Estaciones:", ", ".join(transporte.keys()))
     print()
 
     origen = input("Ingrese origen: ").strip().upper()
     destino = input("Ingrese destino: ").strip().upper()
 
-    # Validación
     if origen not in transporte or destino not in transporte:
         print("Error: estación inválida.")
         return
 
-    # Buscar ruta
     camino, transbordos = buscar_ruta(origen, destino)
 
     if camino is None:
-        print("No se encontró una ruta disponible.")
+        print("No hay ruta disponible")
         return
 
-    # Preparar datos para el modelo
-    import pandas as pd
+    # Estimación simple de distancia (puedes mejorarla)
+    distancia = len(camino) * 5
+
     nuevo_viaje = pd.DataFrame({
         "inicio": [origen],
         "destino": [destino],
-        "transbordos": [transbordos]
+        "transbordos": [transbordos],
+        "distancia": [distancia]
     })
 
-    # Predicción
-    tiempo_estimado = modelo.predict(nuevo_viaje)[0]
+    cluster = modelo.predict(nuevo_viaje)[0]
 
-    # Mostrar resultado
+    # Interpretación de clusters
+    if cluster == 0:
+        tiempo = "Corto (5-10 min)"
+    elif cluster == 1:
+        tiempo = "Medio (10-20 min)"
+    else:
+        tiempo = "Largo (20+ min)"
+
     print("\n=== RESULTADO ===")
-    print("Ruta encontrada:")
-    print(" -> ".join(camino))
-    print(f"Transbordos: {transbordos}")
-    print(f"Tiempo estimado: {round(tiempo_estimado)} minutos")
+    print("Ruta:", " -> ".join(camino))
+    print("Transbordos:", transbordos)
+    print("Grupo de viaje:", cluster)
+    print("Tiempo estimado:", tiempo)

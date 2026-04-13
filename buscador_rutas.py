@@ -3,8 +3,7 @@ from conocimiento import transporte
 
 def buscar_ruta(origen, destino):
     cola = deque()
-    cola.append((origen, [origen], None, 0))  
-    # (estacion_actual, camino, ruta_actual, transbordos)
+    cola.append((origen, [origen], None, 0))
 
     visitados = set()
 
@@ -22,7 +21,7 @@ def buscar_ruta(origen, destino):
         for vecino, nueva_ruta in transporte.get(estacion, []):
             nuevos_transbordos = transbordos
 
-            if ruta_actual is not None and ruta_actual != nueva_ruta:
+            if ruta_actual and ruta_actual != nueva_ruta:
                 nuevos_transbordos += 1
 
             cola.append((vecino, camino + [vecino], nueva_ruta, nuevos_transbordos))
