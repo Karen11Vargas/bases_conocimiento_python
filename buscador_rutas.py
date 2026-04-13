@@ -1,45 +1,30 @@
-import heapq
+from collections import deque
 from conocimiento import transporte
 
-PENALIZACION_TRANSBORDO = 5
+def buscar_ruta(origen, destino):
+    cola = deque()
+    cola.append((origen, [origen], None, 0))  
+    # (estacion_actual, camino, ruta_actual, transbordos)
 
-def mejor_ruta(origen, destino):
-    cola = []
-    # (costo_total, estacion, ruta_actual, camino, tiempo_real, transbordos)
-    heapq.heappush(cola, (0, origen, None, [origen], 0, 0))
-
-    visitados = {}
+    visitados = set()
 
     while cola:
-        costo, estacion, ruta_actual, camino, tiempo_real, transbordos = heapq.heappop(cola)
+        estacion, camino, ruta_actual, transbordos = cola.popleft()
 
         if estacion == destino:
-            return camino, tiempo_real, transbordos, costo
+            return camino, transbordos
 
         estado = (estacion, ruta_actual)
-        if estado in visitados and visitados[estado] <= costo:
+        if estado in visitados:
             continue
-        visitados[estado] = costo
+        visitados.add(estado)
 
-        for vecino, tiempo, nueva_ruta in transporte.get(estacion, []):
-            nuevo_tiempo = tiempo_real + tiempo
-            nuevo_costo = costo + tiempo
+        for vecino, nueva_ruta in transporte.get(estacion, []):
             nuevos_transbordos = transbordos
 
-            if ruta_actual and ruta_actual != nueva_ruta:
-                nuevo_costo += PENALIZACION_TRANSBORDO
+            if ruta_actual is not None and ruta_actual != nueva_ruta:
                 nuevos_transbordos += 1
 
-            heapq.heappush(
-                cola,
-                (
-                    nuevo_costo,
-                    vecino,
-                    nueva_ruta,
-                    camino + [vecino],
-                    nuevo_tiempo,
-                    nuevos_transbordos
-                )
-            )
+            cola.append((vecino, camino + [vecino], nueva_ruta, nuevos_transbordos))
 
-    return None, None, None, None
+    return None, None
